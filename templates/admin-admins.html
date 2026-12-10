@@ -1,0 +1,96 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Admins - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Admins</h1>
+    </div>
+    <div class="page-actions">
+        <span class="date-chip"><i class="fa-solid fa-user-shield"></i> {{ active_count }} of {{ max_admins }} active</span>
+    </div>
+</section>
+
+<section class="row row-orders">
+
+    <!-- Admin list -->
+    <article class="card">
+        <header class="card-head">
+            <h2>All Admins</h2>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Username</th><th>Role</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for a in admins %}
+                    <tr>
+                        <td><span class="customer-name">{{ a.username }}</span></td>
+                        <td>{{ 'Owner' if a.is_owner else 'Admin' }}</td>
+                        <td>
+                            {% if a.is_active %}<span class="badge badge-active">Active</span>
+                            {% else %}<span class="badge badge-inactive">Inactive</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if not a.is_owner %}
+                            <div class="row-actions">
+                            <form method="post" action="{{ url_for('admin_reset_admin_password', aid=a.id) }}"
+                                  data-msg="Create a new password for {{ a.username }}? The old password will stop working and they will be logged out."
+                                  onsubmit="return confirm(this.dataset.msg)">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="save-btn">Reset password</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin_toggle', aid=a.id) }}"
+                                  {% if a.is_active %}
+                                  data-msg="Disable {{ a.username }}? They will be logged out immediately."
+                                  onsubmit="return confirm(this.dataset.msg)"
+                                  {% endif %}>
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if a.is_active %}
+                                <button type="submit" class="danger-btn">Disable</button>
+                                {% else %}
+                                <button type="submit" class="save-btn">Enable</button>
+                                {% endif %}
+                            </form>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- Add admin -->
+    <article class="card">
+        <header class="card-head">
+            <h2>Add Admin</h2>
+        </header>
+        {% if active_count >= max_admins %}
+        <p class="form-hint">You already have {{ max_admins }} active admins, which is the maximum. Disable one to add another.</p>
+        {% else %}
+        <form method="post" action="{{ url_for('admin_add') }}" class="form-stack" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-field">
+                <span>Username</span>
+                <input class="form-input" type="text" name="username" minlength="3" maxlength="30"
+                       pattern="[A-Za-z0-9_.\-]{3,30}" title="3-30 letters, numbers, . _ -" required>
+            </label>
+
+            <label class="form-field">
+                <span>Password (at least 10 characters)</span>
+                <input class="form-input" type="password" name="password" minlength="10" autocomplete="new-password" required>
+            </label>
+
+            <button type="submit" class="primary-btn">Add Admin</button>
+            <p class="form-hint">Share the password privately. Admins can manage orders, vendors, customers and blocks, but only the owner can add or disable admins.</p>
+        </form>
+        {% endif %}
+    </article>
+
+</section>
+{% endblock %}

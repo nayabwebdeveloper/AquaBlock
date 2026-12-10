@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+    <title>{% block title %}Admin - AquaBlock{% endblock %}</title>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+    {% set ep = request.endpoint %}
+    <div class="app">
+
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='images/aquablock-logo.png') }}" alt="AquaBlock logo">
+                </div>
+            </div>
+
+            <nav class="nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item {% if ep == 'admin_dashboard' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-house"></i></span><span class="nav-label">Dashboard</span></a>
+                <a href="{{ url_for('admin_orders') }}" class="nav-item {% if ep == 'admin_orders' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-file-lines"></i></span><span class="nav-label">Orders</span></a>
+                <a href="{{ url_for('admin_customers') }}" class="nav-item {% if ep == 'admin_customers' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-user"></i></span><span class="nav-label">Customers</span></a>
+                <a href="{{ url_for('admin_vendors') }}" class="nav-item {% if ep == 'admin_vendors' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-circle-user"></i></span><span class="nav-label">Vendors</span></a>
+                <a href="{{ url_for('admin_blocks') }}" class="nav-item {% if ep == 'admin_blocks' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-object-ungroup"></i></span><span class="nav-label">Block Management</span></a>
+                <a href="{{ url_for('admin_feedback') }}" class="nav-item {% if ep == 'admin_feedback' %}active{% endif %}"><span class="nav-icon"><i class="fa-regular fa-comment-dots"></i></span><span class="nav-label">Feedback</span>{% if unread_feedback %}<span class="nav-badge">{{ unread_feedback }}</span>{% endif %}</a>
+                {% if session.get('is_owner') %}
+                <a href="{{ url_for('admin_list') }}" class="nav-item {% if ep == 'admin_list' %}active{% endif %}"><span class="nav-icon"><i class="fa-solid fa-user-shield"></i></span><span class="nav-label">Admins</span></a>
+                {% endif %}
+                <a href="{{ url_for('admin_reports') }}" class="nav-item {% if ep == 'admin_reports' %}active{% endif %}"><span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span><span class="nav-label">Reports</span></a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('admin_change_password') }}" class="nav-item {% if ep == 'admin_change_password' %}active{% endif %}"><span class="nav-icon"><i class="fa-solid fa-key"></i></span><span class="nav-label">Change Password</span></a>
+                <form method="post" action="{{ url_for('logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="nav-item nav-logout"><span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span><span class="nav-label">Logout</span></button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <button class="menu-btn" id="menuBtn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+                <div class="search">
+                    <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="search" placeholder="Search orders, customers or vendors...">
+                    <span class="search-shortcut">Ctrl K</span>
+                </div>
+                <button class="notif-btn" aria-label="Notifications">
+                    <span class="notif-icon"><i class="fa-regular fa-bell"></i></span>
+                </button>
+                <div class="user">
+                    <div class="avatar">{{ (session.get('username') or 'A')[0]|upper }}</div>
+                    <div class="user-info">
+                        <span class="user-name">{{ session.get('username', 'Admin') }}</span>
+                        <span class="user-role">{{ 'Owner' if session.get('is_owner') else 'Admin' }}</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page">
+                {% for category, message in get_flashed_messages(with_categories=true) %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mobile sidebar toggle (shared by every admin page)
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

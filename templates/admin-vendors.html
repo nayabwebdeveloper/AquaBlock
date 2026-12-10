@@ -1,0 +1,91 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Vendors - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Vendors</h1>
+    </div>
+    <div class="page-actions">
+        <span class="date-chip"><i class="fa-regular fa-circle-user"></i> {{ vendors|length }} total</span>
+    </div>
+</section>
+
+<section class="row row-orders">
+
+    <!-- Vendor list -->
+    <article class="card vendors-list">
+        <header class="card-head">
+            <h2>All Vendors</h2>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Phone</th><th>Assigned Blocks</th><th>Status</th><th>Orders</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for v in vendors %}
+                    <tr>
+                        <td><span class="customer-name">{{ v.name }}</span></td>
+                        <td>{{ v.phone }}</td>
+                        <td>{{ v.blocks or 'Not assigned' }}</td>
+                        <td><span class="badge badge-{{ v.status|lower }}">{{ v.status }}</span></td>
+                        <td>{{ v.order_count }}</td>
+                        <td>
+                            <div class="row-actions">
+                                <form method="post" action="{{ url_for('admin_reset_vendor_password', vid=v.id) }}"
+                                      data-msg="Create a new password for {{ v.name }}? The old password will stop working."
+                                      onsubmit="return confirm(this.dataset.msg)">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="save-btn">Reset password</button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin_toggle_vendor', vid=v.id) }}"
+                                      {% if v.status == 'Active' %}
+                                      data-msg="Make {{ v.name }} inactive? Orders they have not started will go back to Pending."
+                                      onsubmit="return confirm(this.dataset.msg)"
+                                      {% endif %}>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    {% if v.status == 'Active' %}
+                                    <button type="submit" class="danger-btn">Deactivate</button>
+                                    {% else %}
+                                    <button type="submit" class="save-btn">Activate</button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">No vendors yet. Add your first vendor using the form.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- Add vendor -->
+    <article class="card">
+        <header class="card-head">
+            <h2>Add Vendor</h2>
+        </header>
+        <form method="post" action="{{ url_for('admin_add_vendor') }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-field">
+                <span>Vendor name</span>
+                <input class="form-input" type="text" name="name" maxlength="60" placeholder="Rajesh Kumar" required>
+            </label>
+
+            <label class="form-field">
+                <span>Mobile number (used to log in)</span>
+                <input class="form-input" type="tel" name="phone" inputmode="numeric" maxlength="10"
+                       pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number" placeholder="9876543210" required>
+            </label>
+
+            <button type="submit" class="primary-btn">Add Vendor</button>
+            <p class="form-hint">A temporary password is created and shown once at the top of the page. Share it privately, then assign blocks from Block Assignment on the Dashboard.</p>
+        </form>
+    </article>
+
+</section>
+{% endblock %}

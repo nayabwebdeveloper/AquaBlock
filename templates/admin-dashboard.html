@@ -1,0 +1,330 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Admin Dashboard - AquaBlock{% endblock %}
+
+{% block content %}
+                <!-- Page Header -->
+                <section class="page-head">
+                    <div class="page-title">
+                        <h1 id="greeting">Good Morning</h1>
+                        <p>Admin</p>
+                    </div>
+                    <div class="page-actions">
+                        <span class="date-chip">
+                            <i class="fa-regular fa-calendar"></i>
+                            <span class="chip-text" id="todayDate"></span>
+                        </span>
+                        <a class="download-btn" href="{{ url_for('admin_reports') }}">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <span class="chip-text">Vendor report</span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Stat cards -->
+                <section class="stats">
+                    <article class="card stat-card">
+                        <div class="stat-icon"><i class="fa-regular fa-file-lines"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Total Orders</span>
+                            <strong class="stat-value">{{ total_orders }}</strong>
+                        </div>
+                    </article>
+
+                    <article class="card stat-card">
+                        <div class="stat-icon"><i class="fa-regular fa-clock"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Pending Orders</span>
+                            <strong class="stat-value">{{ pending_orders }}</strong>
+                        </div>
+                    </article>
+
+                    <article class="card stat-card">
+                        <div class="stat-icon"><i class="fa-regular fa-circle-check"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Delivered Orders</span>
+                            <strong class="stat-value">{{ delivered_orders }}</strong>
+                        </div>
+                    </article>
+
+                    <article class="card stat-card">
+                        <div class="stat-icon"><i class="fa-regular fa-circle-user"></i></div>
+                        <div class="stat-body">
+                            <span class="stat-label">Active Vendors</span>
+                            <strong class="stat-value">{{ active_vendors }}</strong>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Row 1: Recent Orders + Orders Overview -->
+                <section class="row row-orders">
+                    <article class="card recent-orders">
+                        <header class="card-head">
+                            <h2>Recent Orders</h2>
+                            <a href="{{ url_for('admin_orders') }}" class="view-all">View All</a>
+                        </header>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Customer</th>
+                                        <th>Block</th>
+                                        <th>Street No.</th>
+                                        <th>Qty</th>
+                                        <th>Status</th>
+                                        <th>Vendor</th>
+                                        <th>Time</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                    <tr>
+                                        <td class="order-id">#{{ order['id'] }}</td>
+                                        <td>
+                                            <span class="customer-name">{{ order['full_name'] }}</span>
+                                            <span class="customer-phone">{{ order['mobile'] }}</span>
+                                        </td>
+                                        <td>{{ order['block'] }}</td>
+                                        <td>{{ order['street_no'] }}</td>
+                                        <td>{{ order['quantity'] }}</td>
+                                        <td><span class="badge badge-{{ order['status']|lower|replace(' ', '-') }}">{{ order['status'] }}</span></td>
+                                        <td>Rajesh</td>
+                                        <td>4 May</td>
+                                        <td><button class="row-menu" aria-label="More"><i class="fa-solid fa-ellipsis-vertical"></i></button></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="card orders-overview">
+                        <header class="card-head">
+                            <h2>Orders Overview</h2>
+                            <select class="range-select" aria-label="Chart range">
+                                <option value="7">Weekly</option>
+                                <option value="30">Monthly</option>
+                            </select>
+                        </header>
+
+                        <div class="chart">
+                            <canvas id="ordersChart"></canvas>
+                        </div>
+
+                        <ul class="legend">
+                            <li class="legend-item legend-pending">Pending</li>
+                            <li class="legend-item legend-delivered">Delivered</li>
+                        </ul>
+
+                        <div class="mini-stats">
+                            <div class="mini-stat">
+                                <span class="mini-icon mini-blue"><i class="fa-solid fa-bottle-water"></i></span>
+                                <strong>{{ delivered_bottles }}</strong>
+                                <small>Bottles Delivered</small>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="mini-icon mini-purple"><i class="fa-regular fa-user"></i></span>
+                                <strong>{{ total_customers }}</strong>
+                                <small>Total Customers</small>
+                            </div>
+                            <div class="mini-stat">
+                                <span class="mini-icon mini-green"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                                <strong>{% if order_growth is none %}-{% else %}{{ '+' if order_growth > 0 }}{{ order_growth }}%{% endif %}</strong>
+                                <small>Order Growth</small>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Row 2: Vendors + Block Assignment + Customer Insights -->
+                <section class="row row-bottom">
+
+                    <article class="card vendors">
+                        <header class="card-head">
+                            <h2>Vendor</h2>
+                            <div class="card-actions">
+                                <a href="{{ url_for('admin_vendors') }}" class="view-all">View All</a>
+                                <a href="{{ url_for('admin_vendors') }}" class="primary-btn"><i class="fa-solid fa-plus"></i> Add Vendor</a>
+                            </div>
+                        </header>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Name</th><th>Phone</th><th>Assigned Blocks</th><th>Status</th><th>Orders</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for v in vendors %}
+                                    <tr>
+                                        <td>{{ v.name }}</td>
+                                        <td>{{ v.phone }}</td>
+                                        <td>{{ v.blocks or 'Not assigned' }}</td>
+                                        <td><span class="badge badge-{{ v.status|lower }}">{{ v.status }}</span></td>
+                                        <td>{{ v.order_count }}</td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="5">No vendors yet. Click "Add Vendor" to create one.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="card block-assignment">
+                        <header class="card-head">
+                            <h2>Block Assignment</h2>
+                            <a href="{{ url_for('admin_blocks') }}" class="view-all">Manage</a>
+                        </header>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr><th>Block</th><th>Vendor</th><th>Action</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in blocks %}
+                                    {% set fid = 'blockForm' ~ loop.index %}
+                                    <tr>
+                                        <td>
+                                            {{ b.name }} Block
+                                            {% if b.waiting %}<small class="customer-phone">{{ b.waiting }} order(s) waiting</small>{% endif %}
+                                            <form id="{{ fid }}" method="post"
+                                                action="{{ url_for('admin_set_block_vendor', name=b.name) }}"></form>
+                                        </td>
+                                        <td>
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" form="{{ fid }}">
+                                            <input type="hidden" name="next" value="dashboard" form="{{ fid }}">
+                                            <select name="vendor_id" class="vendor-select" form="{{ fid }}"
+                                                    aria-label="Vendor for {{ b.name }} Block">
+                                                {% if b.vendor_id and b.vendor_status != 'Active' %}
+                                                <option value="" selected>Not assigned ({{ b.vendor_name }} is inactive)</option>
+                                                {% else %}
+                                                <option value="" {% if not b.vendor_id %}selected{% endif %}>Not assigned</option>
+                                                {% endif %}
+                                                {% for v in vendor_options %}
+                                                <option value="{{ v.id }}" {% if v.id == b.vendor_id %}selected{% endif %}>{{ v.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td><button type="submit" class="save-btn" form="{{ fid }}">Save</button></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <article class="card customer customer-insights">
+                        <header class="card-head">
+                            <h2>Customer Insights</h2>
+                            <a href="{{ url_for('admin_customers') }}" class="view-all">View All</a>
+                        </header>
+
+                        <div class="insights-body">
+                            <div class="donut" id="customerDonut"
+                                style="--repeat: {{ repeat_percent }}%;{% if total_customers == 0 %} background: var(--border-color);{% endif %}">
+                                <div class="donut-center">
+                                    <strong>{{ total_customers }}</strong>
+                                    <small>Customers</small>
+                                </div>
+                            </div>
+                            <ul class="donut-legend">
+                                <li class="legend-repeat">
+                                    <span class="legend-title">Repeat Customers</span>
+                                    <small>{{ repeat_customers }} ({{ repeat_percent }}%)</small>
+                                </li>
+                                <li class="legend-new">
+                                    <span class="legend-title">New Customers</span>
+                                    <small>{{ new_customers }} ({{ (100 - repeat_percent) if total_customers else 0 }}%)</small>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="insight-footer">
+                            <div class="insight-box">
+                                <span class="insight-icon"><i class="fa-regular fa-object-ungroup"></i></span>
+                                <small>Most Active Block</small>
+                                <strong>{% if top_block %}{{ top_block }} Block{% else %}-{% endif %}</strong>
+                            </div>
+                            <div class="insight-box">
+                                <span class="insight-icon"><i class="fa-regular fa-file-lines"></i></span>
+                                <small>Total Orders</small>
+                                <strong>{{ total_orders }}</strong>
+                            </div>
+                        </div>
+                    </article>
+
+                </section>
+
+            </div>
+            
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        // Greetings
+        const hour = new Date().getHours();
+        document.getElementById("greeting").textContent =
+            hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+        document.getElementById("todayDate").textContent =
+            new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+        
+        
+        // Chart
+
+        const chartLabels = {{ chart_labels|tojson|safe }};
+        const pendingData = {{ pending_chart|tojson|safe }};
+        const deliveredData = {{ delivered_chart|tojson|safe }};
+
+        const ctx = document.getElementById('ordersChart');
+
+        new Chart(ctx, {
+            type: 'bar',
+
+            data: {
+                labels: chartLabels,
+
+                datasets: [
+                    {
+                        label: 'Pending',
+                        data: pendingData,
+                        borderColor: '#f97316',
+                        backgroundColor: '#f97316',
+                        fill: false,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Delivered',
+                        data: deliveredData,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: '#0f7abf',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+
+    </script>
+{% endblock %}

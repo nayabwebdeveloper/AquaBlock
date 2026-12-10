@@ -1,0 +1,112 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Vendor Reports - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Vendor Reports</h1>
+    </div>
+    <div class="page-actions">
+        <a class="download-btn" href="{{ url_for('admin_reports_export', year=year, metric=metric) }}">
+            <i class="fa-solid fa-download"></i>
+            <span class="chip-text">Download CSV</span>
+        </a>
+    </div>
+</section>
+
+<!-- Summary for the chosen year -->
+<section class="stats">
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-circle-check"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Delivered Orders ({{ year }})</span>
+            <strong class="stat-value">{{ orders_total }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-bottle-water"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Bottles Delivered</span>
+            <strong class="stat-value">{{ bottles_total }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-circle-user"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Top Vendor</span>
+            <strong class="stat-value is-text">{{ top_vendor or '-' }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-calendar"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Best Month</span>
+            <strong class="stat-value is-text">{{ best_month or '-' }}</strong>
+        </div>
+    </article>
+</section>
+
+<!-- Choose year and what to count -->
+<section class="card" style="margin-bottom: var(--gap);">
+    <form method="get" action="{{ url_for('admin_reports') }}" class="page-actions">
+        <select class="range-select" name="year" aria-label="Year">
+            {% for y in years %}
+            <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+        <select class="range-select" name="metric" aria-label="What to count">
+            <option value="orders" {% if metric == 'orders' %}selected{% endif %}>Count orders</option>
+            <option value="bottles" {% if metric == 'bottles' %}selected{% endif %}>Count bottles</option>
+        </select>
+        <button type="submit" class="primary-btn">Show</button>
+    </form>
+</section>
+
+<article class="card">
+    <header class="card-head">
+        <h2>{{ 'Bottles' if metric == 'bottles' else 'Orders' }} delivered by each vendor, month by month</h2>
+    </header>
+    <div class="table-wrap">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Vendor</th>
+                    {% for m in months %}<th class="num">{{ m }}</th>{% endfor %}
+                    <th class="num">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in report %}
+                <tr>
+                    <td>
+                        <span class="customer-name">{{ r.name }}</span>
+                        {% if r.status != 'Active' %}<span class="customer-phone">Inactive</span>{% endif %}
+                    </td>
+                    {% for n in r.months %}
+                    <td class="num">
+                        {% if n %}
+                        <a class="view-all" href="{{ url_for('admin_orders', status='Delivered', vendor=r.id, month='%d-%02d'|format(year, loop.index)) }}" title="See these orders">{{ n }}</a>
+                        {% else %}<span class="muted">-</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                    <td class="num"><strong>{{ r.total }}</strong></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="14">No vendors yet.</td></tr>
+                {% endfor %}
+            </tbody>
+            {% if report %}
+            <tfoot>
+                <tr>
+                    <td>All vendors</td>
+                    {% for n in month_totals %}<td class="num">{{ n or '-' }}</td>{% endfor %}
+                    <td class="num">{{ grand }}</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+    <p class="form-hint" style="margin-top: 12px;">Each order is counted in the month it was marked <strong>Delivered</strong> (Indian time). Click a number to see those orders.</p>
+</article>
+{% endblock %}

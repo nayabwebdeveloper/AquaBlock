@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+    <title>Vendor Dashboard - AquaBlock</title>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/vendor.css') }}">
+</head>
+<body>
+    <div class="app">
+
+        <!-- Header -->
+        <header class="topbar">
+            <a class="logo" href="{{ url_for('vendor_dashboard') }}">
+                <img src="{{ url_for('static', filename='images/aquablock-logo.png') }}" alt="AquaBlock logo">
+            </a>
+
+            <div class="greeting">
+                <p class="greeting-small" id="greeting">Hello</p>
+                <h1 class="greeting-name">{{ session.get('username', 'Vendor') }}</h1>
+                <p class="greeting-tagline">Let's keep the colony hydrated.</p>
+            </div>
+
+            <div class="date-box">
+                <span class="icon"><i class="fa-regular fa-calendar"></i></span>
+                <time class="date" id="todayDate"></time>
+            </div>
+
+            <form class="logout-form" method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span></button>
+            </form>
+        </header>
+
+        <!-- Page body -->
+        <div class="page">
+
+            <div class="page-main">
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-wrap">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% endwith %}
+
+                <section class="stats">
+                    <article class="stat-card">
+                        <div class="stat-head">
+                            <span class="icon"><i class="fa-regular fa-clipboard"></i></span>
+                            <h2 class="stat-title">New Orders</h2>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ new_orders }}</p>
+                            <p class="stat-hint">Waiting for you</p>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-head">
+                            <span class="icon"><i class="fa-solid fa-truck-fast"></i></span>
+                            <h2 class="stat-title">On the Way</h2>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ out_for_delivery }}</p>
+                            <p class="stat-hint">Out for delivery</p>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-head">
+                            <span class="icon"><i class="fa-regular fa-circle-check"></i></span>
+                            <h2 class="stat-title">Delivered Today</h2>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ delivered_today }}</p>
+                            <p class="stat-hint">Great job!</p>
+                        </div>
+                    </article>
+
+                    <article class="stat-card">
+                        <div class="stat-head">
+                            <span class="icon"><i class="fa-solid fa-bottle-water"></i></span>
+                            <h2 class="stat-title">Bottles to Deliver</h2>
+                        </div>
+                        <div class="stat-body">
+                            <p class="stat-value">{{ bottles_to_deliver }}</p>
+                            <p class="stat-hint">20L bottles left</p>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Orders -->
+                <section class="orders">
+                    <div class="orders-header">
+                        <h2 class="orders-title">Orders</h2>
+                        <form class="search" id="orderSearchForm" role="search">
+                            <span class="icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="search" id="orderSearch" placeholder="Search name, block or street..." aria-label="Search orders">
+                        </form>
+                    </div>
+
+                    <div class="tabs-wrap">
+                        <div class="tabs">
+                            <button type="button" class="tab active" data-filter="active">To Do <span class="tab-count">{{ orders|selectattr('status', 'in', ['Assigned', 'Out For Delivery'])|list|length }}</span></button>
+                            <button type="button" class="tab" data-filter="delivered">Delivered <span class="tab-count">{{ orders|selectattr('status', 'equalto', 'Delivered')|list|length }}</span></button>
+                            <button type="button" class="tab" data-filter="cancelled">Cancelled <span class="tab-count">{{ orders|selectattr('status', 'equalto', 'Cancelled')|list|length }}</span></button>
+                            <button type="button" class="tab" data-filter="all">All <span class="tab-count">{{ orders|length }}</span></button>
+                        </div>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table class="orders-tble">
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Location</th>
+                                    <th>Bottles</th>
+                                    <th>Note</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersBody">
+                                {% for order in orders %}
+                                {% set group = 'delivered' if order.status == 'Delivered' else ('cancelled' if order.status == 'Cancelled' else 'active') %}
+                                {% set label = {'Assigned': 'New', 'Out For Delivery': 'On the way'}.get(order.status, order.status) %}
+                                <tr data-group="{{ group }}"
+                                    data-search="{{ (order.full_name ~ ' ' ~ order.block ~ ' ' ~ order.street_no ~ ' ' ~ order.house_no ~ ' #' ~ order.id)|lower }}">
+                                    <td data-label="Order" class="order-id">#{{ order.id }}</td>
+                                    <td data-label="Customer" class="customer">
+                                        <strong class="customer-name">{{ order.full_name }}</strong>
+                                    </td>
+                                    <td data-label="Location" class="location">
+                                        <strong class="block-name">Block {{ order.block }}</strong>
+                                        <small class="street-no">Street {{ order.street_no }} &middot; {{ order.house_no }}</small>
+                                    </td>
+                                    <td data-label="Bottles" class="qty">{{ order.quantity }}</td>
+                                    <td data-label="Note" class="note-cell {{ '' if order.message else 'is-empty' }}">{{ order.message or '-' }}</td>
+                                    <td data-label="Time" class="time">{{ order.created_at|ist }}</td>
+                                    <td data-label="Status" class="status">
+                                        <span class="status-badge {{ order.status|lower|replace(' ', '-') }}">{{ label }}</span>
+                                    </td>
+                                    <td class="actions">
+                                        {% if order.status in ('Assigned', 'Out For Delivery') %}
+                                        <div class="action-group">
+                                            <form method="post" action="{{ url_for('vendor_update_status', order_id=order.id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                {% if order.status == 'Assigned' %}
+                                                <input type="hidden" name="status" value="Out For Delivery">
+                                                <button type="submit" class="btn btn-go"><i class="fa-solid fa-truck-fast"></i> Start Delivery</button>
+                                                {% else %}
+                                                <input type="hidden" name="status" value="Delivered">
+                                                <button type="submit" class="btn btn-done" data-msg="Mark order #{{ order.id }} as delivered?"><i class="fa-solid fa-check"></i> Mark Delivered</button>
+                                                {% endif %}
+                                            </form>
+                                            <form method="post" action="{{ url_for('vendor_update_status', order_id=order.id) }}">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="status" value="Cancelled">
+                                                <button type="submit" class="btn btn-ghost" data-msg="Cancel order #{{ order.id }}? This cannot be undone.">Cancel</button>
+                                            </form>
+                                        </div>
+                                        {% elif order.status == 'Delivered' %}
+                                        <span class="completed"><i class="fa-solid fa-check"></i> Delivered</span>
+                                        {% else %}
+                                        <span class="cancelled-note">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                                <!-- Shown by JS when the tab or search has no match -->
+                                <tr class="empty-row" id="emptyRow" hidden>
+                                    <td colspan="8" id="emptyText">No orders here.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="hint">Delivered and cancelled orders are kept for 7 days. This page refreshes by itself every 2 minutes.</p>
+                </section>
+            </div>
+
+            <!-- Right column (goes below on mobile) -->
+            <aside class="side">
+                <section class="route-card">
+                    <div class="route-header">
+                        <span class="icon"><i class="fa-solid fa-route"></i></span>
+                        <div class="route-heading">
+                            <h2 class="card-title">Delivery Plan</h2>
+                            <small class="route-subtitle">{{ plan|length }} {{ 'stop' if plan|length == 1 else 'stops' }} &bull; {{ bottles_to_deliver }} bottles</small>
+                        </div>
+                    </div>
+
+                    <ol class="route-list">
+                        {% for stop in plan %}
+                        <li class="route-item">
+                            <span class="route-number">{{ loop.index }}</span>
+                            <span class="route-street">Block {{ stop.block }} &middot; Street {{ stop.street_no }}
+                                <small class="route-sub">{{ stop.orders }} {{ 'order' if stop.orders == 1 else 'orders' }}</small>
+                            </span>
+                            <span class="route-count">{{ stop.bottles }} {{ 'bottle' if stop.bottles == 1 else 'bottles' }}</span>
+                        </li>
+                        {% else %}
+                        <li class="route-empty">Nothing to deliver right now.</li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // Greeting and date come from the phone's clock (India time for the vendor)
+        const hour = new Date().getHours();
+        document.getElementById('greeting').textContent =
+            hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+        document.getElementById('todayDate').textContent =
+            new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+
+        // Tabs + search
+        const tabs = document.querySelectorAll('.tab');
+        const rows = document.querySelectorAll('#ordersBody tr[data-group]');
+        const emptyRow = document.getElementById('emptyRow');
+        const emptyText = document.getElementById('emptyText');
+        const searchInput = document.getElementById('orderSearch');
+        const EMPTY = {
+            active: 'No orders to deliver right now. New orders will appear here.',
+            delivered: 'No delivered orders yet.',
+            cancelled: 'No cancelled orders.',
+            all: 'No orders yet.'
+        };
+        let activeFilter = 'active';
+        try { activeFilter = sessionStorage.getItem('vendorTab') || 'active'; } catch (e) {}
+        if (!document.querySelector('.tab[data-filter="' + activeFilter + '"]')) activeFilter = 'active';
+
+        function applyFilters() {
+            const q = searchInput.value.trim().toLowerCase();
+            let visible = 0;
+            rows.forEach(row => {
+                const tabMatch = activeFilter === 'all' || row.dataset.group === activeFilter;
+                const textMatch = !q || row.dataset.search.includes(q);
+                row.hidden = !(tabMatch && textMatch);
+                if (!row.hidden) visible++;
+            });
+            emptyText.textContent = q ? 'No orders match your search.' : EMPTY[activeFilter];
+            emptyRow.hidden = visible !== 0;
+            tabs.forEach(t => t.classList.toggle('active', t.dataset.filter === activeFilter));
+        }
+
+        tabs.forEach(tab => tab.addEventListener('click', () => {
+            activeFilter = tab.dataset.filter;
+            try { sessionStorage.setItem('vendorTab', activeFilter); } catch (e) {}
+            applyFilters();
+        }));
+        searchInput.addEventListener('input', applyFilters);
+        document.getElementById('orderSearchForm').addEventListener('submit', e => e.preventDefault());
+        applyFilters();
+
+        // Ask before delivered/cancel, and stop double taps
+        document.addEventListener('submit', e => {
+            const btn = e.target.querySelector('button[data-msg]');
+            if (btn && !confirm(btn.dataset.msg)) { e.preventDefault(); return; }
+            const submit = e.target.querySelector('button[type="submit"]');
+            if (submit) setTimeout(() => { submit.disabled = true; }, 0);
+        });
+
+        // Pick up new orders without the vendor doing anything
+        setInterval(() => {
+            if (!document.hidden && !searchInput.value) location.reload();
+        }, 120000);
+    </script>
+</body>
+</html>

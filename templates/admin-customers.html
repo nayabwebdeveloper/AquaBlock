@@ -1,0 +1,127 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Customers - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Customers</h1>
+    </div>
+</section>
+
+<!-- Summary -->
+<section class="stats">
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-user"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Total Customers</span>
+            <strong class="stat-value">{{ total_customers }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-solid fa-rotate"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Repeat Customers</span>
+            <strong class="stat-value">{{ repeat_customers }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-circle-check"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">New Customers</span>
+            <strong class="stat-value">{{ new_customers }}</strong>
+        </div>
+    </article>
+    <article class="card stat-card">
+        <div class="stat-icon"><i class="fa-regular fa-calendar"></i></div>
+        <div class="stat-body">
+            <span class="stat-label">Joined (7 days)</span>
+            <strong class="stat-value">{{ joined_week }}</strong>
+        </div>
+    </article>
+</section>
+
+<!-- Filters -->
+<section class="card" style="margin-bottom: var(--gap);">
+    <form method="get" action="{{ url_for('admin_customers') }}" class="page-actions">
+        <input class="form-input" type="search" name="q" value="{{ q }}" maxlength="50"
+               placeholder="Search name or mobile" aria-label="Search customers">
+
+        <select class="range-select" name="type" aria-label="Customer type">
+            <option value="">All customers</option>
+            <option value="repeat" {% if kind == 'repeat' %}selected{% endif %}>Repeat (2+ orders)</option>
+            <option value="new" {% if kind == 'new' %}selected{% endif %}>New (1 order)</option>
+        </select>
+
+        <select class="range-select" name="block" aria-label="Filter by block">
+            <option value="">All blocks</option>
+            {% for b in blocks %}
+            <option value="{{ b }}" {% if b == block %}selected{% endif %}>Block {{ b }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="primary-btn">Filter</button>
+        {% if q or kind or block %}
+        <a href="{{ url_for('admin_customers') }}" class="download-btn">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<article class="card">
+    <header class="card-head">
+        <h2>{{ total }} customer{{ '' if total == 1 else 's' }}</h2>
+    </header>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>Last Address</th>
+                    <th>Orders</th>
+                    <th>Bottles</th>
+                    <th>Last Order</th>
+                    <th>Type</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><span class="customer-name">{{ c.full_name }}</span></td>
+                    <td>{{ c.mobile }}</td>
+                    <td>{% if c.block %}Block {{ c.block }}, Street {{ c.street_no }}, {{ c.house_no }}{% else %}-{% endif %}</td>
+                    <td>{{ c.order_count }}</td>
+                    <td>{{ c.bottles }}</td>
+                    <td>{{ c.last_order_at|ist if c.last_order_at else '-' }}</td>
+                    <td>
+                        {% if c.order_count >= 2 %}
+                        <span class="badge badge-active">Repeat</span>
+                        {% else %}
+                        <span class="badge badge-assigned">New</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{{ url_for('admin_orders', q=c.mobile) }}" class="view-all">View orders</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">
+                    {% if q or kind or block %}No customers match these filters.{% else %}No customers yet. They appear here after their first order.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page > 1 or has_next %}
+    <div class="page-actions" style="margin-top: 16px; justify-content: space-between;">
+        {% if page > 1 %}
+        <a class="download-btn" href="{{ url_for('admin_customers', q=q, type=kind, block=block, page=page - 1) }}"><i class="fa-solid fa-chevron-left"></i> Previous</a>
+        {% else %}<span></span>{% endif %}
+        <span class="chip-text">Page {{ page }}</span>
+        {% if has_next %}
+        <a class="download-btn" href="{{ url_for('admin_customers', q=q, type=kind, block=block, page=page + 1) }}">Next <i class="fa-solid fa-chevron-right"></i></a>
+        {% else %}<span></span>{% endif %}
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

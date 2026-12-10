@@ -1,0 +1,131 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Orders - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Orders</h1>
+    </div>
+    <div class="page-actions">
+        <span class="date-chip"><i class="fa-regular fa-file-lines"></i> {{ total }} order{{ '' if total == 1 else 's' }} &middot; {{ bottles }} bottle{{ '' if bottles == 1 else 's' }}</span>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="card" style="margin-bottom: var(--gap);">
+    <form method="get" action="{{ url_for('admin_orders') }}" class="page-actions">
+        <input class="form-input" type="search" name="q" value="{{ q }}" maxlength="50"
+               placeholder="Search name, mobile or order #" aria-label="Search orders">
+
+        <select class="range-select" name="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            {% for st in statuses %}
+            <option value="{{ st }}" {% if st == status %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+        </select>
+
+        <select class="range-select" name="block" aria-label="Filter by block">
+            <option value="">All blocks</option>
+            {% for b in blocks %}
+            <option value="{{ b }}" {% if b == block %}selected{% endif %}>Block {{ b }}</option>
+            {% endfor %}
+        </select>
+
+        <select class="range-select" name="vendor" aria-label="Filter by vendor">
+            <option value="">All vendors</option>
+            {% for v in filter_vendors %}
+            <option value="{{ v.id }}" {% if v.id == vendor %}selected{% endif %}>{{ v.name }}</option>
+            {% endfor %}
+        </select>
+
+        <input class="form-input" type="month" name="month" value="{{ month }}" aria-label="Delivered in month" title="Delivered in month">
+
+        <button type="submit" class="primary-btn">Filter</button>
+        {% if q or status or block or vendor or month %}
+        <a href="{{ url_for('admin_orders') }}" class="download-btn">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<article class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Customer</th>
+                    <th>Address</th>
+                    <th>Qty</th>
+                    <th>Status</th>
+                    <th>Vendor</th>
+                    <th>Time</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td class="order-id">#{{ o.id }}</td>
+                    <td>
+                        <span class="customer-name">{{ o.full_name }}</span>
+                        <span class="customer-phone">{{ o.mobile }}</span>
+                        {% if o.message %}
+                        <span class="customer-phone" title="{{ o.message }}"><i class="fa-regular fa-comment"></i> {{ o.message|truncate(35) }}</span>
+                        {% endif %}
+                    </td>
+                    <td>Block {{ o.block }}, Street {{ o.street_no }}, {{ o.house_no }}</td>
+                    <td>{{ o.quantity }}</td>
+                    <td><span class="badge badge-{{ o.status|lower|replace(' ', '-') }}">{{ o.status }}</span></td>
+                    <td>{{ o.vendor_name or 'Not assigned' }}</td>
+                    <td>{{ o.created_at|ist }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin_assign_order', order_id=o.id) }}" class="row-actions">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="next" value="orders">
+                            <input type="hidden" name="f_status" value="{{ status }}">
+                            <input type="hidden" name="f_block" value="{{ block }}">
+                            <input type="hidden" name="f_q" value="{{ q }}">
+                            <input type="hidden" name="f_vendor" value="{{ vendor or '' }}">
+                            <input type="hidden" name="f_month" value="{{ month }}">
+                            <input type="hidden" name="f_page" value="{{ page }}">
+
+                            <select name="vendor_id" class="vendor-select" aria-label="Vendor for order {{ o.id }}">
+                                <option value="" {% if not o.vendor_id %}selected{% endif %}>Select vendor</option>
+                                {% for v in vendors %}
+                                <option value="{{ v.id }}" {% if v.id == o.vendor_id %}selected{% endif %}>{{ v.name }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <select name="status" class="vendor-select" aria-label="Status for order {{ o.id }}">
+                                {% for st in statuses %}
+                                <option value="{{ st }}" {% if st == o.status %}selected{% endif %}>{{ st }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <button type="submit" class="save-btn">Save</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">
+                    {% if q or status or block or vendor or month %}No orders match these filters.{% else %}No orders yet.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page > 1 or has_next %}
+    <div class="page-actions" style="margin-top: 16px; justify-content: space-between;">
+        {% if page > 1 %}
+        <a class="download-btn" href="{{ url_for('admin_orders', status=status, block=block, q=q, vendor=vendor, month=month, page=page - 1) }}"><i class="fa-solid fa-chevron-left"></i> Newer</a>
+        {% else %}<span></span>{% endif %}
+        <span class="chip-text">Page {{ page }}</span>
+        {% if has_next %}
+        <a class="download-btn" href="{{ url_for('admin_orders', status=status, block=block, q=q, vendor=vendor, month=month, page=page + 1) }}">Older <i class="fa-solid fa-chevron-right"></i></a>
+        {% else %}<span></span>{% endif %}
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

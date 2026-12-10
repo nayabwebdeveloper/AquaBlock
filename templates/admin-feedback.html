@@ -1,0 +1,110 @@
+{% extends "admin-base.html" %}
+
+{% block title %}Feedback - AquaBlock{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="page-title">
+        <h1>Feedback</h1>
+    </div>
+    <div class="page-actions">
+        <span class="date-chip"><i class="fa-regular fa-comment-dots"></i> {{ total }} message{{ '' if total == 1 else 's' }}</span>
+    </div>
+</section>
+
+<!-- Filters -->
+<section class="card" style="margin-bottom: var(--gap);">
+    <form method="get" action="{{ url_for('admin_feedback') }}" class="page-actions">
+        <select class="range-select" name="status" aria-label="Filter by status">
+            <option value="">All messages</option>
+            <option value="new" {% if status == 'new' %}selected{% endif %}>Unread</option>
+            <option value="read" {% if status == 'read' %}selected{% endif %}>Read</option>
+        </select>
+
+        <select class="range-select" name="kind" aria-label="Filter by type">
+            <option value="">All types</option>
+            {% for k in kinds %}
+            <option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ k }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="primary-btn">Filter</button>
+        {% if status or kind %}
+        <a href="{{ url_for('admin_feedback') }}" class="download-btn">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<article class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Received</th>
+                    <th>Type</th>
+                    <th>Rating</th>
+                    <th>Message</th>
+                    <th>From</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set kind_badge = {'Suggestion': 'badge-assigned', 'Complaint': 'badge-cancelled', 'Appreciation': 'badge-active'} %}
+                {% for f in items %}
+                <tr>
+                    <td>{{ f.created_at|ist }}</td>
+                    <td><span class="badge {{ kind_badge.get(f.kind, 'badge-inactive') }}">{{ f.kind }}</span></td>
+                    <td>{% if f.rating %}<span title="{{ f.rating }} of 5" style="color:#f59e0b; letter-spacing:1px;">{{ '★' * f.rating }}<span style="color:#cbd5e1;">{{ '★' * (5 - f.rating) }}</span></span>{% else %}-{% endif %}</td>
+                    <td style="white-space: pre-line; min-width: 260px; max-width: 460px; line-height: 1.5;">{{ f.message }}</td>
+                    <td>
+                        {% if f.name %}<span class="customer-name">{{ f.name }}</span>{% else %}<span class="customer-name">Anonymous</span>{% endif %}
+                        {% if f.mobile %}<span class="customer-phone">{{ f.mobile }}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if f.is_read %}<span class="badge badge-inactive">Read</span>
+                        {% else %}<span class="badge badge-pending">New</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <form method="post" action="{{ url_for('admin_feedback_read', fid=f.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="f_status" value="{{ status }}">
+                                <input type="hidden" name="f_kind" value="{{ kind }}">
+                                <input type="hidden" name="f_page" value="{{ page }}">
+                                <button type="submit" class="save-btn">{{ 'Mark unread' if f.is_read else 'Mark read' }}</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin_feedback_delete', fid=f.id) }}"
+                                  data-msg="Delete this feedback? This cannot be undone."
+                                  onsubmit="return confirm(this.dataset.msg)">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="f_status" value="{{ status }}">
+                                <input type="hidden" name="f_kind" value="{{ kind }}">
+                                <input type="hidden" name="f_page" value="{{ page }}">
+                                <button type="submit" class="danger-btn">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">
+                    {% if status or kind %}No feedback matches these filters.{% else %}No feedback yet. Messages from the home page will appear here.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page > 1 or has_next %}
+    <div class="page-actions" style="margin-top: 16px; justify-content: space-between;">
+        {% if page > 1 %}
+        <a class="download-btn" href="{{ url_for('admin_feedback', status=status, kind=kind, page=page - 1) }}"><i class="fa-solid fa-chevron-left"></i> Newer</a>
+        {% else %}<span></span>{% endif %}
+        <span>Page {{ page }}</span>
+        {% if has_next %}
+        <a class="download-btn" href="{{ url_for('admin_feedback', status=status, kind=kind, page=page + 1) }}">Older <i class="fa-solid fa-chevron-right"></i></a>
+        {% else %}<span></span>{% endif %}
+    </div>
+    {% endif %}
+</article>
+{% endblock %}

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% set page_title = 'AquaBlock | Fresh 20L Drinking Water Delivery in ' ~ colony_name %}
+    {% set page_desc = 'Order fresh 20 litre drinking water cans in ' ~ colony_name ~ '. Delivered to your door by a local delivery person. Pay cash on delivery.' %}
+    <title>{{ page_title }}</title>
+    <meta name="description" content="{{ page_desc }}">
+    <link rel="canonical" href="{{ site_url }}/">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0f7abf">
+    {% if google_verification %}<meta name="google-site-verification" content="{{ google_verification }}">{% endif %}
+
+    <!-- Icons -->
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon-32.png') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='images/favicon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+
+    <!-- Link previews (WhatsApp, Facebook, X) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AquaBlock">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:title" content="{{ page_title }}">
+    <meta property="og:description" content="{{ page_desc }}">
+    <meta property="og:url" content="{{ site_url }}/">
+    <meta property="og:image" content="{{ og_image }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page_title }}">
+    <meta name="twitter:description" content="{{ page_desc }}">
+    <meta name="twitter:image" content="{{ og_image }}">
+
+    {% if schema %}
+    <!-- Structured data for Google -->
+    <script type="application/ld+json">{{ schema|tojson }}</script>
+    {% endif %}
+
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+
+                <!-- Logo -->
+                <a href="/" class="logo">
+                    <img src="{{ url_for('static', filename='images/updated-logo.png') }}" alt="AquaBlock Logo">
+                </a>
+
+                <!-- Navigation -->
+
+                <ul class="nav-links">
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <li><a href="#why-us">Why Us</a></li>
+                    <li><a href="#track-order">Track Order</a></li>
+                    <li><a href="#feedback">Feedback</a></li>
+                </ul>
+
+                <!-- Actions -->
+
+                <div class="nav-actions">
+                    <a href="#order-form" class="primary-btn">
+                        Order Water
+                    </a>
+                </div>
+
+                <!-- Hamburger -->
+
+                <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+            </nav>
+
+            <!-- Mobile Menu -->
+
+            <div class="mobile-menu">
+
+                <a href="#how-it-works">How It Works</a>
+
+                <a href="#why-us">Why Us</a>
+
+                <a href="#feedback">Feedback</a>
+
+                <a href="#track-order" class="mobile-track">
+                    Track Order
+                </a>
+
+                <a href="#order-form" class="mobile-order">
+                    Order Water
+                </a>
+
+            </div>
+        </div>
+    </header>
+    {% block content %}
+    <main>
+        <div class="hero-content">
+            <div class="primary">
+                <span class="hero-badge"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Available only in {{ colony_name }}</span>
+                <h1>Fresh 20L Drinking Water
+                <span>Delivered Direct to Your Door</span></h1>
+            </div>
+            <div class="secondary">
+                <p>Pure, sterilized 20-liter drinking water cans delivered right to your apartment door or house. Simple hand-to-hand empty bottle exchange and zero online advance payment.</p>
+                <a href="#order-form">Order Water Now</a>
+            </div>
+        </div>
+        <div class="hero-image-wrap">
+            <img src="{{ url_for('static', filename='images/hero.png') }}" class="hero-image" alt="Fresh 20 litre drinking water can delivered to your door in {{ colony_name }}" fetchpriority="high">
+        </div>
+    </main>
+
+
+    <section class="work-step" id="how-it-works">
+        <h2 class="section-heading">How Doorstep Delivery Works</h2>
+        <p class="section-para">Fresh 20-liter drinking water brought to your home in four easy steps.</p>
+
+        <div class="steps-grid">
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-building-user"></i></div>
+                    <div class="step-card__number">01</div>
+                </div>
+                <h3>Select Block</h3>
+                <p>Choose your block in {{ colony_name }} from the list.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-map-pin"></i>
+                        LOCAL VENDOR PER BLOCK
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-door-closed"></i></div>
+                    <div class="step-card__number">02</div>
+                </div>
+                <h3>Enter Your Address</h3>
+                <p>Enter your street number, house or floor, and an optional doorstep note.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-regular fa-house"></i>
+                        PRECISE THRESHOLD
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div class="step-card__number">03</div>
+                </div>
+                <h3>Confirm Bottles</h3>
+                <p>Choose how many 20L bottles you need, from 1 to 20.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-bottle-water"></i>
+                        UP TO 20 BOTTLES
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-truck"></i></div>
+                    <div class="step-card__number">04</div>
+                </div>
+                <h3>Receive & Pay Cash</h3>
+                <p>Your delivery person brings fresh cans, takes back empty bottles, and collects cash.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-retweet"></i>
+                        FREE BOTTLE SWAP
+                    </span>
+                </div>
+            </article>
+        </div>
+    </section>
+
+
+    <!-- Why choose us -->
+    <section class="why-section" id="why-us">
+        <h2 class="section-heading">Why Choose Us</h2>
+        <p class="section-para">Clean water is only half the job. Here is what makes getting it simple, safe and stress-free for your family.</p>
+
+        <div class="why-grid">
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+                </div>
+                <h3>Order in a Minute</h3>
+                <p>No app, no sign-up and no password. Fill one short form and your order is placed.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
+                        NO APP NEEDED
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></div>
+                </div>
+                <h3>Pay Only When It Arrives</h3>
+                <p>No online advance payment. You pay in cash at your door, after your water reaches you.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i>
+                        ZERO ADVANCE
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></div>
+                </div>
+                <h3>From Your Own Block</h3>
+                <p>Each block in {{ colony_name }} is served by its own local delivery person, so your water comes from someone close by.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                        LOCAL &amp; FAMILIAR
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-route" aria-hidden="true"></i></div>
+                </div>
+                <h3>Know Where Your Order Is</h3>
+                <p>Enter your mobile number any time to see if your order is received, confirmed, on the way or delivered.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        TRACK ANYTIME
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div>
+                </div>
+                <h3>Your Number Stays Private</h3>
+                <p>The delivery person sees your name, address and note, but not your mobile number.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        PRIVACY FIRST
+                    </span>
+                </div>
+            </article>
+
+            <article class="step-card">
+                <div class="step-card__top">
+                    <div class="step-card__icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+                </div>
+                <h3>We Listen</h3>
+                <p>Something could be better? Send us feedback below. Our team reads every message.</p>
+
+                <div class="step-card__footer">
+                    <span class="step-card__tag">
+                        <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                        YOUR VOICE COUNTS
+                    </span>
+                </div>
+            </article>
+        </div>
+
+        <div class="why-cta">
+            <a class="primary-btn" href="#order-form">Order Water Now</a>
+        </div>
+    </section>
+
+
+    <section class="water-section">
+        <h2 class="sr-only">Clean, healthy drinking water for your family</h2>
+            <div class="water-flex">
+            <div class="water-main">
+                <div class="water-top">
+                    <figure class="water-card water-card--left">
+                        <img class="water-card__img" src="{{ url_for('static', filename='images/drinking_scene.png') }}" alt="Family enjoying clean, healthy drinking water at home" loading="lazy" decoding="async">
+                        <figcaption class="water-card__caption">
+                            <span class="water-card__tag"></span>
+                            <p class="water-card__text"></p>
+                        </figcaption>
+                    </figure>
+                    <div class="water-hero">
+                        <span class="water-hero__eyebrow"></span>
+                        <h3 class="section-heading">Safe, healthy drinking water for your entire home every day</h3>
+                        <ul class="water-hero__list">
+                            <li><span><i class="fa-solid fa-check"></i>Filtered Drinking Water</span></li>
+                            <li><span><i class="fa-solid fa-check"></i>Fast Delivery</span></li>
+                            <li><span><i class="fa-solid fa-check"></i>Easy Reordering</span></li>
+                            <li><span><i class="fa-solid fa-check"></i>Local Vendor Network</span></li>
+                        </ul>
+                        <a class="water-hero__cta" href="#order-form">Place Your Doorstep Order<i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+                <div class="water-exchange">
+                    <h3 class="water-exchange__title">Good Health Starts with Clean Water at Your Doorstep</h3>
+                    <p class="water-exchange__text">Get pure drinking water whenever you want, so you can refill your own pots anytime and never run out of fresh drinking water for your family at home.</p>
+                </div>
+            </div>
+            <figure class="water-card water-card--right">
+                <img class="water-card__img" src="{{ url_for('static', filename='images/Kitchen_Scene.png') }}" alt="Fresh 20 litre water can in a home kitchen" loading="lazy" decoding="async">
+                <span class="water-card__badge"></span>
+                <p class="water-card__overlay-text"></p>
+            </figure>
+        </div>
+    </section>
+
+
+    <div class="order-section" id="order-form">
+        <div class="order-card">
+            <h2 class="section-heading">Order 20 L Water Cans</h2>
+            <p class="section-para">Enter your apartment details below for rapid doorstep delivery. Pay cash on arrival.</p>
+            <div class="flash-messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <p class="alert-{{ category }}" role="alert">{{ message }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <p class="service-note">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <span>We deliver only inside <strong>{{ colony_name }}</strong>. Please choose your block from the list. If you live outside {{ colony_name }}, we cannot take your order yet.</span>
+            </p>
+
+            <form method="post" action="/order" class="order-form" id="orderForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Eleanor Vance"
+                            maxlength="60" value="{{ form.get('fullName', '') }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="tel" id="mobile" name="mobile" placeholder="9858484843"
+                            inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10"
+                            title="Enter a 10-digit mobile number" value="{{ form.get('mobile', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="block">Delivery Block</label>
+                        <select name="block" id="block" required>
+                            <option value="" disabled {% if not form.get('block') %}selected{% endif %}>Select block</option>
+                            {% for b in blocks %}
+                            <option value="{{ b }}" {% if form.get('block') == b %}selected{% endif %}>{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="streetNo">Street No.</label>
+                        <input type="text" id="streetNo" name="streetNo" placeholder="5"
+                            inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" value="{{ form.get('streetNo', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row form-row--inline">
+                    <div class="form-group">
+                        <label for="houseNo">Floor / House No.</label>
+                        <input type="text" id="houseNo" name="houseNo" placeholder="2nd Floor"
+                            maxlength="10" value="{{ form.get('houseNo', '') }}" required>
+                    </div>
+
+                    <div class="quantity-group">
+                        <div class="quantity-header">
+                            <label for="quantity">Bottles (20L)</label>
+                        </div>
+                        <div class="quantity-stepper">
+                            <button type="button" class="qty-btn qty-minus" aria-label="Decrease quantity">-</button>
+                            <input type="number" id="quantity" name="quantity" value="{{ form.get('quantity') or 1 }}" min="1" max="20" readonly>
+                            <button type="button" class="qty-btn qty-plus" aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group message-group">
+                    <label for="message">Additional Message <span class="optional">(optional)</span></label>
+                    <textarea name="message" id="message" rows="3" minlength="10" maxlength="500"
+                            placeholder="Any special instructions, e.g. call before arriving, leave at the door...">{{ form.get('message', '') }}</textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span>Request Doorstep Delivery</span>
+                    <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Track order -->
+        <div class="order-card track-card" id="track-order">
+            <div id="trackCard" {% if track_orders is not none or track_error %}data-has-result{% endif %}>
+                <h2 class="section-heading">Track Your Order</h2>
+                <p class="section-para">Enter the mobile number you used while ordering to see your latest orders.</p>
+
+                <form method="post" action="/track" class="order-form" id="trackForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="trackMobile">Mobile Number</label>
+                        <input type="tel" id="trackMobile" name="mobile" placeholder="9858484843"
+                            inputmode="numeric" maxlength="16" value="{{ track_value }}" required>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <span>Track Order</span>
+                    </button>
+                </form>
+
+                {% if track_error %}
+                <div class="track-result">
+                    <p class="alert-danger" role="alert">{{ track_error }}</p>
+                </div>
+                {% elif track_orders is not none %}
+                <div class="track-result">
+                    {% if track_orders %}
+                    {% set labels = {'Pending': 'Received', 'Assigned': 'Confirmed', 'Out For Delivery': 'On the way', 'Delivered': 'Delivered', 'Cancelled': 'Cancelled'} %}
+                    {% set hints = {
+                        'Pending': 'We have your order and are arranging delivery for your block.',
+                        'Assigned': 'Your order is confirmed. Your delivery person has it.',
+                        'Out For Delivery': 'Your water is on the way. Please keep the empty can ready.',
+                        'Cancelled': 'This order was cancelled. You can place a new order above.'} %}
+                    <p class="track-note">Latest orders for the number ending {{ track_last4 }}</p>
+                    <ul class="track-list">
+                        {% for o in track_orders %}
+                        <li class="track-item">
+                            <div class="track-item__top">
+                                <strong>Order #{{ o.id }}</strong>
+                                <span class="track-badge track-badge--{{ o.status|lower|replace(' ', '-') }}">{{ labels.get(o.status, o.status) }}</span>
+                            </div>
+                            <p class="track-item__meta">{{ o.quantity }} &times; 20L {{ 'bottle' if o.quantity == 1 else 'bottles' }} &middot; Ordered {{ o.created_at|ist }}</p>
+                            <p class="track-item__hint">
+                                {% if o.status == 'Delivered' %}Delivered{% if o.delivered_at %} on {{ o.delivered_at|ist }}{% endif %}. Thank you!
+                                {% else %}{{ hints.get(o.status, '') }}{% endif %}
+                            </p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="track-empty">No orders found for the number ending {{ track_last4 }}. Please check the number, or place a new order above.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback -->
+    <section class="feedback-section" id="feedback">
+        <h2 class="section-heading">Help Us Improve</h2>
+        <p class="section-para">Tell us what is working, what is not, or what you would like to see. We read every message.</p>
+
+        <div class="order-card feedback-card" id="feedbackCard" {% if fb_result %}data-has-result{% endif %}>
+            {% if fb_result %}
+            <p class="alert-{{ 'success' if fb_result.ok else 'danger' }}" role="alert">{{ fb_result.text }}</p>
+            {% endif %}
+
+            <form method="post" action="/feedback" class="order-form" id="feedbackForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="fbKind">What is this about?</label>
+                    <select name="kind" id="fbKind" required>
+                        <option value="" disabled {% if not fb_form.get('kind') %}selected{% endif %}>Choose one</option>
+                        {% for k in feedback_kinds %}
+                        <option value="{{ k }}" {% if fb_form.get('kind') == k %}selected{% endif %}>{{ k }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label id="fbRatingLabel">Rating <span class="optional">(optional)</span></label>
+                    <div class="stars" role="radiogroup" aria-labelledby="fbRatingLabel">
+                        {% for n in [5, 4, 3, 2, 1] %}
+                        <input type="radio" name="rating" id="star{{ n }}" value="{{ n }}" {% if fb_form.get('rating') == n|string %}checked{% endif %}>
+                        <label for="star{{ n }}" title="{{ n }} star{{ '' if n == 1 else 's' }}"><i class="fa-solid fa-star"></i></label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group message-group">
+                    <label for="fbMessage">Your feedback</label>
+                    <textarea name="message" id="fbMessage" rows="4" minlength="10" maxlength="1000" required
+                        placeholder="What can we do better? Anything you liked?">{{ fb_form.get('message', '') }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fbName">Name <span class="optional">(optional)</span></label>
+                        <input type="text" id="fbName" name="name" maxlength="60" value="{{ fb_form.get('name', '') }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="fbMobile">Mobile <span class="optional">(optional)</span></label>
+                        <input type="tel" id="fbMobile" name="mobile" inputmode="numeric" maxlength="16" value="{{ fb_form.get('mobile', '') }}">
+                    </div>
+                </div>
+                <p class="form-note">Add your number only if you would like us to call you back. Only our team can see it.</p>
+
+                <!-- Hidden trap for spam bots. Real visitors never see or fill this. -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="website">Website</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span>Send Feedback</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    {% endblock %}
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-card">
+            <div class="footer-grid">
+
+                <div class="footer-brand">
+                    <a href="/" class="logo">
+                        <img src="{{ url_for('static', filename='images/remove-logo.png') }}" alt="AquaBlock Logo" loading="lazy">
+                    </a>
+                    <p>Fresh 20L drinking water, brought to your door in {{ colony_name }} by a local delivery person from your own block. Pay cash on delivery.</p>
+                </div>
+
+                <nav class="footer-col" aria-label="Quick links">
+                    <h2 class="footer-title">Quick Links</h2>
+                    <ul>
+                        <li><a href="#order-form">Order Water</a></li>
+                        <li><a href="#track-order">Track Your Order</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#why-us">Why Choose Us</a></li>
+                        <li><a href="#feedback">Give Feedback</a></li>
+                    </ul>
+                </nav>
+
+                <div class="footer-col">
+                    <h2 class="footer-title">We Deliver To</h2>
+                    <p class="footer-place"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ colony_name }} only</p>
+                    {% if served_blocks %}
+                    <ul class="footer-blocks">
+                        {% for b in served_blocks %}
+                        <li>Block {{ b }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+
+                <div class="footer-col">
+                    <h2 class="footer-title">Need Help?</h2>
+                    <ul>
+                        {% if contact_phone %}
+                        <li><a href="tel:{{ contact_phone|replace(' ', '') }}"><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ contact_phone }}</a></li>
+                        {% endif %}
+                        {% if contact_email %}
+                        <li><a href="mailto:{{ contact_email }}"><i class="fa-regular fa-envelope" aria-hidden="true"></i> {{ contact_email }}</a></li>
+                        {% endif %}
+                        {% if not contact_phone and not contact_email %}
+                        <li class="footer-note">Have a question or a problem with an order? Send us a message through the <a href="#feedback">feedback form</a>.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ current_year }} AquaBlock. All rights reserved.</p>
+
+                <div class="footer-links">
+                    <a href="/terms">Terms & Conditions</a>
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="{{ url_for('vendor_login') }}" rel="nofollow">Vendor Login</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Phone only: floating order button, shown after the hero button has scrolled away -->
+    <a href="#order-form" class="mobile-cta" aria-label="Order water now">Order Water Now</a>
+
+    <script>
+        const menuToggle = document.querySelector(".menu-toggle");
+        const mobileMenu = document.querySelector(".mobile-menu");
+
+        function setMenu(open) {
+            menuToggle.classList.toggle("active", open);
+            mobileMenu.classList.toggle("active", open);
+            menuToggle.setAttribute("aria-expanded", String(open));
+            menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        }
+
+        menuToggle.addEventListener("click", () => setMenu(!mobileMenu.classList.contains("active")));
+
+        // after picking a link the page scrolls to it, so the menu should close
+        mobileMenu.querySelectorAll("a").forEach(link => link.addEventListener("click", () => setMenu(false)));
+
+
+        
+        // Hero image: normal size when the page opens. It zooms in gently while you scroll down
+        // and eases back out when you scroll up.
+        const wrap = document.querySelector('.hero-image-wrap');
+        const img = document.querySelector('.hero-image');
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const MIN_SCALE = 1;
+        const MAX_SCALE = 1.25;
+        const EASE = 0.08;   // smaller = slower and smoother (try 0.05 - 0.15)
+
+        let targetScale = MIN_SCALE;
+        let currentScale = MIN_SCALE;
+        let ticking = false;
+
+        function calcTarget() {
+            // 0 at the very top of the page, 1 after scrolling about one image height
+            const distance = Math.max(wrap.offsetHeight, window.innerHeight * 0.5);
+            const progress = Math.min(Math.max(window.scrollY / distance, 0), 1);
+
+            // ease-out curve: quick at first, slower at the end
+            const eased = 1 - Math.pow(1 - progress, 3);
+            targetScale = MIN_SCALE + eased * (MAX_SCALE - MIN_SCALE);
+        }
+
+        function animate() {
+            // move the current size a little towards the target on every frame
+            currentScale += (targetScale - currentScale) * EASE;
+            img.style.transform = `scale(${currentScale.toFixed(4)})`;
+
+            if (Math.abs(targetScale - currentScale) > 0.0005) {
+                requestAnimationFrame(animate);
+            } else {
+                // finish exactly on the target (so the image is back to a perfect 1.0 at the top)
+                currentScale = targetScale;
+                img.style.transform = `scale(${currentScale.toFixed(4)})`;
+                ticking = false;
+            }
+        }
+
+        function onScroll() {
+            if (reduceMotion) return;
+            calcTarget();
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(animate);
+            }
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        onScroll();
+
+
+        const minusBtn = document.querySelector(".qty-minus");
+        const plusBtn = document.querySelector(".qty-plus");
+        const quantityInput = document.querySelector("#quantity");
+
+        const MIN_QTY = parseInt(quantityInput.min) || 1;
+        const MAX_QTY = parseInt(quantityInput.max) || 20;
+
+        plusBtn.addEventListener("click", () => {
+            const current = parseInt(quantityInput.value);
+            if (current < MAX_QTY) {
+                quantityInput.value = current + 1;
+            }
+        });
+
+        minusBtn.addEventListener("click", () => {
+            const current = parseInt(quantityInput.value);
+            if (current > MIN_QTY) {
+                quantityInput.value = current - 1;
+            }
+        });
+
+        // After a submit (order, error or tracking) the page reloads at the top,
+        // so scroll down to the message or the tracking result.
+        const flashMsg = document.querySelector('.flash-messages p');
+        const trackResult = document.querySelector('#trackCard[data-has-result]');
+        const feedbackResult = document.querySelector('#feedbackCard[data-has-result]');
+        const scrollTarget = flashMsg ? document.querySelector('.order-card') : (trackResult || feedbackResult);
+        if (scrollTarget) {
+            const goToResult = () => scrollTarget
+                .scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            if (document.readyState === 'complete') setTimeout(goToResult, 150);
+            else window.addEventListener('load', () => setTimeout(goToResult, 150));
+        }
+
+        // Phone only: show the floating order button once the hero button is out of sight,
+        // and hide it again while the order, feedback or footer areas are on screen.
+        const mobileCta = document.querySelector('.mobile-cta');
+        const heroCta = document.querySelector('.secondary a');
+        if (mobileCta && heroCta && 'IntersectionObserver' in window) {
+            const busyAreas = ['#order-form', '#feedback', '.site-footer'].map(s => document.querySelector(s)).filter(Boolean);
+            const onScreen = new Map();
+            let heroInView = true;
+            const updateCta = () => mobileCta.classList.toggle('is-visible', !heroInView && ![...onScreen.values()].some(Boolean));
+            const watcher = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.target === heroCta) heroInView = e.isIntersecting;
+                    else onScreen.set(e.target, e.isIntersecting);
+                });
+                updateCta();
+            });
+            watcher.observe(heroCta);
+            busyAreas.forEach(el => watcher.observe(el));
+        }
+
+        // Stop double taps on the submit buttons
+        function lockOnSubmit(form, busyText) {
+            const btn = form.querySelector('.submit-btn');
+            const label = btn.querySelector('span');
+            const text = label.textContent;
+            form.addEventListener('submit', () => {
+                btn.disabled = true;
+                label.textContent = busyText;
+            });
+            // coming back with the browser Back button should not leave it disabled
+            window.addEventListener('pageshow', e => {
+                if (e.persisted) {
+                    btn.disabled = false;
+                    label.textContent = text;
+                }
+            });
+        }
+        lockOnSubmit(document.getElementById('orderForm'), 'Placing your order...');
+        lockOnSubmit(document.getElementById('trackForm'), 'Checking...');
+        lockOnSubmit(document.getElementById('feedbackForm'), 'Sending...');
+    </script>
+
+</body>
+
+</html>
