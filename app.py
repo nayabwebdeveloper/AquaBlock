@@ -1304,6 +1304,32 @@ def error_page(e):
         code, getattr(e, "description", "Bad request."))
     return render_template_string(ERR_HTML, code=code, msg=msg), code
 
+# TEMPORARY ADMIN CREATION ROUTE
+@app.route('/create-my-admin')
+def create_my_admin():
+    import sqlite3
+    from werkzeug.security import generate_password_hash
+    
+    # Database connect karo
+    db = sqlite3.connect(DB_PATH)
+    
+    # Check karo agar pehle se koi owner hai
+    if db.execute("SELECT 1 FROM admins WHERE is_owner=1").fetchone():
+        db.close()
+        return "Owner already exists! Go to /login"
+    
+    # Naya owner banao
+    try:
+        db.execute("INSERT INTO admins(username, password_hash, is_owner) VALUES (?,?,1)",
+                   ("admin", generate_password_hash("Admin@12345")))
+        db.commit()
+        msg = "✅ Admin Created! Username: admin | Password: Admin@12345. Please login and change password."
+    except Exception as e:
+        msg = f"Error: {e}"
+    finally:
+        db.close()
+        
+    return msg
 
 if __name__ == "__main__":
     app.run()
